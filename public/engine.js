@@ -12,8 +12,7 @@
     exact: 'bid',         // dipilih pemilik gim: 'bid' = tepat dapat poin sebesar tebakan, 'zero' = 0
     loweredZero: true,    // DUGAAN: tebakan yang menjadi 0 karena diturunkan tetap dapat bonus
     trumpLead: 'broken',  // DUGAAN: 'broken' = truf boleh membuka trik setelah pernah keluar, 'free' = bebas
-    trumpFace: 'closed',  // truf untuk memotong ditaruh tertutup sampai trik lengkap; 'open' = terbuka.
-                          // DUGAAN: truf yang membuka trik, dan yang mengikutinya, tetap terbuka
+    trumpFace: 'closed',  // setiap truf ditaruh tertutup sampai trik lengkap; 'open' = terbuka
   };
   const CHOICES = {
     rounds: [1, 5, 10, 13], exact: ['bid', 'zero'], loweredZero: [true, false], trumpLead: ['broken', 'free'], trumpFace: ['closed', 'open'],
@@ -133,8 +132,7 @@
       fail(g.trick.length ? `Anda masih punya ${SUIT_NAME[suit(g.trick[0].card)]}, jadi wajib mengikuti.` : 'Truf belum boleh dipakai untuk membuka.');
     }
     hand.splice(hand.indexOf(card), 1);
-    const cut = g.trick.length > 0 && suit(card) === g.trump && suitOf(g.trick[0]) !== g.trump;
-    g.trick.push(cut && g.rules.trumpFace === 'closed' ? { seat, card, closed: true } : { seat, card });
+    g.trick.push(suit(card) === g.trump && g.rules.trumpFace === 'closed' ? { seat, card, closed: true } : { seat, card });
     if (suit(card) === g.trump) g.trumpOut = true;
     if (g.trick.length === 4) { g.phase = 'trick'; g.turn = winning(g.trick, g.trump).seat; } else g.turn = next(seat);
   }

@@ -86,7 +86,7 @@ test('200 permainan bot selesai dengan sah', () => {
   assert.ok(adj > 0);
 });
 
-test('truf untuk memotong tertutup bagi lawan sampai trik lengkap', () => {
+test('setiap truf tertutup bagi lawan sampai trik lengkap', () => {
   const mk = (rules) => ({ rules: { ...R, ...rules }, trump: 'H', trumpOut: false, phase: 'play', turn: 0, round: 1, bids: [1, 1, 1, 1], bidCards: ['S2', 'S2', 'S2', 'S2'],
     hands: [['S14'], ['S3'], ['H9'], ['H2']], won: [0, 0, 0, 0], trick: [] });
   const g = mk({});
@@ -102,5 +102,7 @@ test('truf untuk memotong tertutup bagi lawan sampai trik lengkap', () => {
   const o = mk({ trumpFace: 'open' }); T.play(o, 0, 'S14'); T.play(o, 1, 'S3'); T.play(o, 2, 'H9');
   assert.equal(T.view(o, 3).trick[2].card, 'H9');
   const l = mk({}); l.hands[0] = ['H14']; T.play(l, 0, 'H14');
-  assert.equal(T.view(l, 1).trick[0].card, 'H14');
+  const v = T.view(l, 1);
+  assert.deepEqual(v.trick[0], { seat: 0, card: null, suit: 'H', closed: true });
+  assert.deepEqual(T.legal(v, ['S3', 'H4']), ['H4']); // tetap wajib mengikuti truf
 });

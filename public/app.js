@@ -34,7 +34,7 @@ const RULE_FORM = [
   ['rounds', 'Jumlah ronde', [[1, '1 ronde'], [5, '5 ronde'], [10, '10 ronde'], [13, '13 ronde']]],
   ['exact', 'Tebakan tepat (selain 0)', [['bid', 'Dapat poin sebesar tebakan'], ['zero', 'Tidak dapat poin']]],
   ['loweredZero', 'Tebakan jadi 0 karena diturunkan', [[true, 'Tetap dapat bonus 10'], [false, 'Tidak dapat bonus']]],
-  ['trumpFace', 'Truf untuk memotong', [['closed', 'Ditaruh tertutup, dibuka di akhir trik'], ['open', 'Langsung terbuka']]],
+  ['trumpFace', 'Kartu truf di meja', [['closed', 'Ditaruh tertutup, dibuka di akhir trik'], ['open', 'Langsung terbuka']]],
   ['trumpLead', 'Truf membuka trik', [['broken', 'Setelah truf pernah keluar'], ['free', 'Boleh kapan saja']]],
 ];
 const ruleForm = (r, off) => `<div class="set">${RULE_FORM.map(([k, l, o]) => `<label>${l}<select id="rule-${k}" data-rule="${k}" ${off ? 'disabled' : ''}>${o.map(([v, t], i) => `<option value="${i}" ${r[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div>`;
@@ -88,7 +88,7 @@ function status() {
   if (g.phase === 'trick') return `${name(g.turn)} memenangkan trik ini.`;
   if (g.turn === me) {
     if (pick) return `Mainkan ${T.cardName(pick)}?`;
-    return g.trick.length ? 'Giliran Anda.' : 'Giliran Anda membuka trik.';
+    return g.trick[0]?.closed ? `Giliran Anda. Kartu pertama truf${g.hand.some((c) => T.suit(c) === g.trump) ? `, ikuti dengan ${T.SUIT_NAME[g.trump]}` : ''}.` : g.trick.length ? 'Giliran Anda.' : 'Giliran Anda membuka trik.';
   }
   return g.turn == null ? 'Ronde selesai.' : `Menunggu ${name(g.turn)}.`;
 }
@@ -153,7 +153,7 @@ function rulesSheet() {
   <h3>Menawar</h3><p>Setiap pemain memilih satu kartu dari tangannya, tertutup dan serempak. Angkanya adalah jumlah trik yang ditebak: 2 sampai 10 sesuai angka, A = 1, dan J, Q, K = 0. Setelah semua menawar, kartu dibuka lalu kembali ke tangan.</p>
   <p>Jenis kartu dari tawaran terbesar menjadi truf, dan pemiliknya menjadi penentu serta jalan pertama. Jika seri, urutannya sekop, hati, wajik, keriting.</p>
   <h3>Total tawaran</h3><ul><li>Lebih dari 13: main atas.</li><li>Kurang dari 13: main bawah.</li><li>Tepat 13: penentu memilih naik atau turun berapa. Semua tebakan ikut bergeser sama banyak, paling rendah 0.</li></ul>
-  <h3>Bermain</h3><p>Wajib mengikuti jenis kartu pertama. Jika tidak punya, boleh membuang kartu lain atau memotong dengan truf. Truf untuk memotong ditaruh tertutup, dan baru dibuka setelah keempat pemain menaruh kartu.</p>
+  <h3>Bermain</h3><p>Wajib mengikuti jenis kartu pertama. Jika tidak punya, boleh membuang kartu lain atau memotong dengan truf. Setiap kartu truf ditaruh tertutup, dan baru dibuka setelah keempat pemain menaruh kartu. Jika kartu pertama adalah truf tertutup, pemain lain wajib mengikuti dengan truf.</p>
   <h3>Poin</h3><table><thead><tr><th>Hasil</th><th>Main bawah</th><th>Main atas</th></tr></thead><tbody>
   <tr><td>Kurang, per trik</td><td>−1</td><td>−2</td></tr><tr><td>Lebih, per trik</td><td>−2</td><td>−1</td></tr><tr><td>Tebak 0 dan tepat</td><td>+10</td><td>+5</td></tr><tr><td>Tebakan lain, tepat</td><td colspan="2" style="text-align:center">sebesar tebakan</td></tr></tbody></table>
   <p style="margin-top:10px">Jumlah ronde dan beberapa hal lain bisa diubah pembuat kamar.</p><footer><button data-do="close">Tutup</button></footer>`);
