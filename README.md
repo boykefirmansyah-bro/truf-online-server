@@ -20,6 +20,8 @@ Butuh Node.js 20 ke atas.
 ## Memasang online
 **Cloudflare Workers** (paket gratis, tidak tertidur): `wrangler.jsonc` sudah siap. Semua kamar berada di satu Durable Object. Kamar yang ditinggal semua pemainnya bisa hilang setelah beberapa menit.
 
+**Alamat pages.dev:** sebagian jaringan memblokir `workers.dev`. Proyek Cloudflare Pages dari repositori yang sama memakai `functions/_middleware.js` untuk menyajikan `public/` dan meneruskan sambungan ke Worker.
+
 **Node biasa:** butuh satu proses yang mendukung WebSocket. `render.yaml` sudah siap untuk Render (paket gratis tertidur setelah 15 menit tanpa pemain). Jalankan satu instance saja, karena kamar disimpan di memori dan hilang bila server dimulai ulang.
 
 ## Menuju APK
