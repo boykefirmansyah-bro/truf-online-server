@@ -41,7 +41,7 @@ await step('suara masuk dari teman', async () => {
   await new Promise((r) => { ws.onopen = r; }); ws.send(JSON.stringify({ type: 'join', code, name: 'Sari' })); await wait(1500);
   const lihat = s?.seats?.[0]; ws.send('{"type":"mic","on":true}');
   const f = TrufVoice.encode(Int16Array.from({ length: 960 }, (_, i) => Math.sin(i / 6) * 9000), { p: 0, i: 0 }), iv = setInterval(() => ws.send(f), 60);
-  const bicara = await until(`!!document.querySelector('.mic.talk')`, 15000); clearInterval(iv); shot('3-kamar'); ws.send('{"type":"leave"}'); ws.close();
+  const bicara = await until(`!!document.querySelector('.mic.talk')`, 15000); clearInterval(iv); await wait(3000); shot('3-kamar'); ws.send('{"type":"leave"}'); ws.close();
   return { bicara, mikrofonAppTerlihat: lihat?.mic, potonganSuaraDariApp: n };
 });
 await step('bagikan', async () => { await click('[data-do=share]'); await wait(3000); shot('4-bagikan'); const r = sh('dumpsys activity activities | grep -m1 -i resumedactivity'); sh('input keyevent BACK'); await wait(1500); return r; });
@@ -50,6 +50,6 @@ await click('[data-do=practice]').catch(() => {}); await until(`!!document.query
 await step('tombol kembali saat bermain', async () => { sh('input keyevent BACK'); return until(`document.querySelector('#sheet').open && document.querySelector('#sheet h2').textContent`, 10000); });
 await step('tautan undangan', async () => { sh(`am start -a android.intent.action.VIEW -d "https://truf-online-server.pages.dev/?kamar=ABCDE" ${PKG}`); return until(`document.querySelector('#code')?.value`); });
 await step('tanpa internet', async () => { sh('svc wifi disable; svc data disable'); await wait(4000); sh(`am force-stop ${PKG}`); await ev('1').catch(() => {}); sh(`run-as ${PKG} rm -rf cache`); sh(`am start -n ${PKG}/.MainActivity`);
-  const h = await until(`document.querySelector('h1')?.textContent`); await click('[data-do=practice]'); const m = await until(`document.querySelectorAll('.hand .card').length`); await wait(1500); shot('6-tanpa-internet'); return { h, kartu: m, huruf: await ev(`document.fonts.check('20px Lilita')`) }; });
-await step('galat', () => sh('logcat -d | grep -E "FATAL EXCEPTION|Renderer process.*crash" | head'));
+  const h = await until(`document.querySelector('h1')?.textContent`); await click('[data-do=practice]'); const m = await until(`document.querySelectorAll('.hand .card').length`); await wait(1500); shot('6-tanpa-internet'); return { h, kartu: m, huruf: await until(`document.fonts.check('20px Lilita')`, 15000), pid: sh('pidof ' + PKG) }; });
+await step('galat', () => sh('logcat -d | grep -E "FATAL|Renderer process|Fatal signal|Process id.trufonline|Killing.*trufonline" | tail -15'));
 sh('svc wifi enable; svc data enable');

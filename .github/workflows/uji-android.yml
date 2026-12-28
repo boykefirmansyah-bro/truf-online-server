@@ -21,14 +21,21 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.14.3' }
-      - run: cd android && gradle -q assembleDebug
+      - run: cd android && for i in 1 2 3 4 5; do gradle -q assembleDebug && exit 0; sleep 40; done; exit 1
+      - run: |
+          sudo apt-get install -yq pulseaudio pulseaudio-utils sox >/dev/null
+          pulseaudio --start --exit-idle-time=-1
+          pactl load-module module-null-sink sink_name=suara
+          pactl set-default-sink suara; pactl set-default-source suara.monitor
+          sox -n -r 44100 -c 1 /tmp/s.wav synth 0.4 sine 400 pad 0 0.6
+          nohup sh -c 'while :; do paplay --device=suara /tmp/s.wav; done' >/dev/null 2>&1 &
       - uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
           arch: x86_64
           target: google_apis
           profile: pixel_5
-          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -allow-host-audio -no-boot-anim -camera-back none
           disable-animations: true
           script: node android/uji/uji.mjs hasil-${{ matrix.api }} || true
       - if: always()
