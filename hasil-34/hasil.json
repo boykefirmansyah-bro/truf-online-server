@@ -1,0 +1,70 @@
+[
+ [
+  "pasang",
+  "Performing Streamed Install\nSuccess"
+ ],
+ [
+  "webview",
+  "Current WebView Update Service state\n  Current WebView package (name, version): (com.google.android.webview, 113.0.5672.136)"
+ ],
+ [
+  "beranda",
+  {
+   "h": "Truf Online",
+   "w": 393,
+   "t": 778,
+   "jembatan": true,
+   "daring": true
+  }
+ ],
+ [
+  "kamar",
+  "HCNFB"
+ ],
+ [
+  "mikrofon",
+  {
+   "nyala": true,
+   "pesan": "",
+   "izin": "android.permission.RECORD_AUDIO: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  }
+ ],
+ [
+  "suara masuk dari teman",
+  {
+   "perekam": "",
+   "bicara": true,
+   "mikrofonAppTerlihat": true,
+   "potonganSuaraDariApp": 0
+  }
+ ],
+ [
+  "bagikan",
+  "topResumedActivity=ActivityRecord{d0e7732 u0 com.android.intentresolver/.ChooserActivity t8}"
+ ],
+ [
+  "tombol kembali di ruang tunggu",
+  true
+ ],
+ [
+  "tombol kembali saat bermain",
+  "Menu"
+ ],
+ [
+  "tautan undangan",
+  "ABCDE"
+ ],
+ [
+  "tanpa internet",
+  {
+   "h": "Truf Online",
+   "kartu": 13,
+   "huruf": true,
+   "pid": "5141"
+  }
+ ],
+ [
+  "galat",
+  "12-28 08:39:54.123  1737  2339 F libc    : Fatal signal 4 (SIGILL), code 2 (ILL_ILLOPN), fault addr 0x7bed7ed19573 in tid 2339 (BG Thread #3), pid 1737 (earchbox:search)\n12-28 08:40:35.661   520  2156 I ActivityManager: Killing 2467:id.trufonline.app/u0a192 (adj 0): stop id.trufonline.app due to from pid 5122\n12-28 08:40:50.137   520  1814 I ActivityManager: Killing 5141:id.trufonline.app/u0a192 (adj 0): depends on provider com.google.android.gms/.fonts.provider.FontsProvider in dying proc com.google.android.gms.persistent (adj -10000)"
+ ]
+]
