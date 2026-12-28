@@ -10,7 +10,11 @@ const app = $('#app'), sheet = $('#sheet');
 let mode = 'home';      // home | online | local
 let st = null;          // tampilan meja terakhir
 let pick = null, delta = -1, deadline = null, seen = '', sheetKind = '';
-let ws = null, local = null, retry = 0, wanted = false, queue = null;
+let ws = null, local = null, retry = 0, wanted = false, queue = null, micTold = null;
+const voice = new window.TrufVoice({
+  send: (b) => { if (ws?.readyState === 1 && ws.bufferedAmount < 8000) ws.send(b); },
+  talking: (seat, on) => document.querySelectorAll(`[data-mic="${seat}"]`).forEach((e) => e.classList.toggle('talk', on)),
+});
 const invite = (new URLSearchParams(location.search).get('kamar') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 
 /* ---------- potongan tampilan ---------- */
@@ -22,12 +26,15 @@ const face = (c) => {
 };
 const card = (c, cls = '') => `<span class="card ${isRed(c) ? 'r' : ''} ${cls}" role="img" aria-label="${T.cardName(c)}">${face(c)}</span>`;
 const back = (cls) => `<span class="card back ${cls}" role="img" aria-label="Kartu tertutup"></span>`;
+const mic = (on) => `<svg class="s" viewBox="0 0 24 24" aria-hidden="true"><use href="#${on ? 'mic' : 'micoff'}"/></svg>`;
+const micButton = (long) => (mode === 'online' ? `<button id="micbtn" data-do="mic" class="${voice.on ? 'live' : ''}" aria-pressed="${voice.on}" aria-label="${voice.on ? 'Matikan' : 'Nyalakan'} mikrofon">${mic(voice.on)}${long ? (voice.on ? ' Mikrofon nyala' : ' Nyalakan mikrofon') : ''}</button>` : '');
 const chip = (s) => `<span class="chip ${isRed(s) ? 'r' : ''}">${ico(s)}</span>`;
 const pt = (n) => `<span class="${n < 0 ? 'neg' : ''}">${n > 0 ? '+' : n < 0 ? '−' : ''}${Math.abs(n)}</span>`;
 const RULE_FORM = [
   ['rounds', 'Jumlah ronde', [[1, '1 ronde'], [5, '5 ronde'], [10, '10 ronde'], [13, '13 ronde']]],
   ['exact', 'Tebakan tepat (selain 0)', [['bid', 'Dapat poin sebesar tebakan'], ['zero', 'Tidak dapat poin']]],
   ['loweredZero', 'Tebakan jadi 0 karena diturunkan', [[true, 'Tetap dapat bonus 10'], [false, 'Tidak dapat bonus']]],
+  ['trumpFace', 'Truf untuk memotong', [['closed', 'Ditaruh tertutup, dibuka di akhir trik'], ['open', 'Langsung terbuka']]],
   ['trumpLead', 'Truf membuka trik', [['broken', 'Setelah truf pernah keluar'], ['free', 'Boleh kapan saja']]],
 ];
 const ruleForm = (r, off) => `<div class="set">${RULE_FORM.map(([k, l, o]) => `<label>${l}<select id="rule-${k}" data-rule="${k}" ${off ? 'disabled' : ''}>${o.map(([v, t], i) => `<option value="${i}" ${r[k] === v ? 'selected' : ''}>${t}</option>`).join('')}</select></label>`).join('')}</div>`;
@@ -51,7 +58,8 @@ function lobby() {
   const host = st.seat === st.host, n = st.seats.filter(Boolean).length;
   return `<main class="lobby"><div><p style="margin:0">Kode kamar</p><div class="code">${st.code}</div></div>
     <button class="go" data-do="share">Bagikan undangan</button>
-    <ul class="seats">${st.seats.map((s, i) => s ? `<li><span>${esc(s.name)}${i === st.seat ? ' (Anda)' : ''}</span><span>${!s.online ? 'terputus' : i === st.host ? 'pembuat kamar' : 'siap'}</span></li>` : '<li class="empty">Menunggu teman</li>').join('')}</ul>
+    ${micButton(true)}
+    <ul class="seats">${st.seats.map((s, i) => s ? `<li><span>${esc(s.name)}${i === st.seat ? ' (Anda)' : ''}${s.mic ? ` <span class="mic" data-mic="${i}" role="img" aria-label="mikrofon nyala">${mic(true)}</span>` : ''}</span><span>${!s.online ? 'terputus' : i === st.host ? 'pembuat kamar' : 'siap'}</span></li>` : '<li class="empty">Menunggu teman</li>').join('')}</ul>
     ${host ? `<button class="go" data-do="start">${n < 4 ? `Mulai, ${4 - n} kursi kosong diisi bot` : 'Mulai main'}</button>` : '<p style="margin:0">Menunggu pembuat kamar memulai permainan.</p>'}
     <h2>Aturan kamar</h2>${ruleForm(st.rules, !host)}
     <div class="links"><button class="plain" data-do="rules">Aturan main</button><button class="plain" data-do="leave">Keluar kamar</button></div></main>`;
@@ -60,7 +68,7 @@ const rel = (s) => (s - st.seat + 4) % 4;
 function plate(i) {
   const g = st.game, s = st.seats[i], turn = g.turn === i && g.phase !== 'trick';
   const line = g.bids ? tally(i) : g.phase === 'bid' ? `<small>${g.hasBid[i] ? 'sudah menawar' : 'memilih...'}</small>` : '';
-  return `<div class="plate p${rel(i)} ${turn ? 'turn' : ''}"><strong>${esc(s.name)}</strong>${line}<small class="n">${s.online ? `skor ${g.totals[i]}` : 'terputus'}</small></div>`;
+  return `<div class="plate p${rel(i)} ${turn ? 'turn' : ''}"><strong>${esc(s.name)}${s.mic ? ` <span class="mic" data-mic="${i}" role="img" aria-label="mikrofon nyala">${mic(true)}</span>` : ''}</strong>${line}<small class="n">${s.online ? `skor ${g.totals[i]}` : 'terputus'}</small></div>`;
 }
 const tally = (i) => {
   const g = st.game, d = g.won[i] - g.bids[i];
@@ -70,7 +78,7 @@ function pile() {
   const g = st.game;
   if (g.phase === 'bid') return g.hasBid.map((b, i) => b ? (i === st.seat ? card(g.bidCards[i], 'q0') : back('q' + rel(i))) : '').join('');
   if (g.phase === 'adjust' || g.phase === 'reveal') return g.bidCards.map((c, i) => card(c, `q${rel(i)} ${i === g.decider ? 'win' : ''}`)).join('');
-  return g.trick.map((p, k) => card(p.card, `q${rel(p.seat)} ${g.phase === 'trick' && g.turn === p.seat ? 'win' : ''} ${k === g.trick.length - 1 && g.phase === 'play' ? 'new' : ''}`)).join('');
+  return g.trick.map((p, k) => (p.card ? (c) => card(p.card, c) : back)(`${p.closed && p.card && g.phase === 'play' ? 'tutup' : ''} q${rel(p.seat)} ${g.phase === 'trick' && g.turn === p.seat ? 'win' : ''} ${k === g.trick.length - 1 && g.phase === 'play' ? 'new' : ''}`)).join('');
 }
 function status() {
   const g = st.game, me = st.seat, name = (i) => (i === me ? 'Anda' : esc(st.seats[i].name));
@@ -106,7 +114,7 @@ function table() {
   }
   const total = g.bids && T.sum(g.bids);
   return `<main class="game"><div class="bar"><div class="info"><span>Ronde ${g.round}/${g.rules.rounds}</span>${g.trump ? `<span>Truf ${chip(g.trump)}</span>` : ''}${g.mode ? `<span>Main ${g.mode}, total ${total}</span>` : ''}</div>
-    <button data-do="scores">Skor</button><button data-do="menu">Menu</button></div>
+    ${micButton()}<button data-do="scores">Skor</button><button data-do="menu">Menu</button></div>
     <div class="mat">${[1, 2, 3].map((k) => plate((me + k) % 4)).join('')}<div class="pile">${pile()}</div></div>
     <div class="me ${g.turn === me && g.phase !== 'trick' ? 'turn' : ''}">${panel}<div class="hand" style="--cw:${cw}px;width:${step * n}px;grid-template-columns:repeat(${n},${step}px);translate:${(step - cw) / 2}px">${cards}</div></div></main>`;
 }
@@ -145,7 +153,7 @@ function rulesSheet() {
   <h3>Menawar</h3><p>Setiap pemain memilih satu kartu dari tangannya, tertutup dan serempak. Angkanya adalah jumlah trik yang ditebak: 2 sampai 10 sesuai angka, A = 1, dan J, Q, K = 0. Setelah semua menawar, kartu dibuka lalu kembali ke tangan.</p>
   <p>Jenis kartu dari tawaran terbesar menjadi truf, dan pemiliknya menjadi penentu serta jalan pertama. Jika seri, urutannya sekop, hati, wajik, keriting.</p>
   <h3>Total tawaran</h3><ul><li>Lebih dari 13: main atas.</li><li>Kurang dari 13: main bawah.</li><li>Tepat 13: penentu memilih naik atau turun berapa. Semua tebakan ikut bergeser sama banyak, paling rendah 0.</li></ul>
-  <h3>Bermain</h3><p>Wajib mengikuti jenis kartu pertama. Jika tidak punya, boleh membuang kartu lain atau memotong dengan truf.</p>
+  <h3>Bermain</h3><p>Wajib mengikuti jenis kartu pertama. Jika tidak punya, boleh membuang kartu lain atau memotong dengan truf. Truf untuk memotong ditaruh tertutup, dan baru dibuka setelah keempat pemain menaruh kartu.</p>
   <h3>Poin</h3><table><thead><tr><th>Hasil</th><th>Main bawah</th><th>Main atas</th></tr></thead><tbody>
   <tr><td>Kurang, per trik</td><td>−1</td><td>−2</td></tr><tr><td>Lebih, per trik</td><td>−2</td><td>−1</td></tr><tr><td>Tebak 0 dan tepat</td><td>+10</td><td>+5</td></tr><tr><td>Tebakan lain, tepat</td><td colspan="2" style="text-align:center">sebesar tebakan</td></tr></tbody></table>
   <p style="margin-top:10px">Jumlah ronde dan beberapa hal lain bisa diubah pembuat kamar.</p><footer><button data-do="close">Tutup</button></footer>`);
@@ -194,20 +202,23 @@ function practice(saved) {
 const wsUrl = () => CFG.server || `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/ws`;
 function connect(first) {
   wanted = true;
-  if (first) queue = first;
+  if (first) { queue = first; hear(); } // dipanggil dari ketukan tombol
   if (ws && ws.readyState < 2) { if (ws.readyState === 1 && queue) { ws.send(JSON.stringify(queue)); queue = null; } return; }
   const s = ws = new WebSocket(wsUrl());
+  s.binaryType = 'arraybuffer';
+  micTold = null;
   s.onopen = () => {
     retry = 0;
     if (queue) { s.send(JSON.stringify(queue)); queue = null; } else if (store.get('token')) s.send(JSON.stringify({ type: 'resume', token: store.get('token') }));
   };
   s.onmessage = (e) => {
+    if (typeof e.data !== 'string') return voice.receive(new Uint8Array(e.data));
     const m = JSON.parse(e.data);
     if (m.type === 'token') store.set('token', m.token);
-    if (m.type === 'state') { mode = 'online'; update(m); }
+    if (m.type === 'state') { mode = 'online'; update(m); tellMic(); }
     if (m.type === 'error') toast(m.message);
     if (m.type === 'gone') { if (mode === 'online') toast('Anda sudah keluar dari kamar.'); quit(); }
-    if (m.type === 'replaced') { wanted = false; mode = 'home'; st = null; closeSheet(); render(); toast('Permainan dibuka di tempat lain.'); }
+    if (m.type === 'replaced') { wanted = false; voice.stop(); mode = 'home'; st = null; closeSheet(); render(); toast('Permainan dibuka di tempat lain.'); }
   };
   s.onclose = () => {
     if (ws !== s) return;
@@ -218,9 +229,23 @@ function connect(first) {
     setTimeout(() => wanted && !ws && connect(), Math.min(8000, 500 * 2 ** retry++));
   };
 }
+function tellMic() { if (micTold !== voice.on && ws?.readyState === 1 && (voice.on || micTold !== null)) { micTold = voice.on; ws.send(JSON.stringify({ type: 'mic', on: voice.on })); } }
+async function toggleMic() {
+  if (voice.on) voice.mute();
+  else {
+    try { await voice.speak(); } catch (e) {
+      return toast(e.name === 'NotAllowedError' ? 'Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan peramban.' : e.name === 'NotFoundError' ? 'Mikrofon tidak ditemukan di perangkat ini.' : 'Mikrofon tidak bisa dinyalakan.');
+    }
+    if (mode !== 'online') return voice.stop();
+  }
+  tellMic(); render();
+}
+// Peramban baru mengizinkan suara keluar setelah layar disentuh.
+const hear = () => voice.listen().catch(() => {});
+document.addEventListener('pointerdown', () => { if (wanted) hear(); });
 function send(m) { if (ws?.readyState === 1) ws.send(JSON.stringify(m)); else { toast('Sedang menyambung ke server.'); connect(); } }
 function quit() {
-  wanted = false; store.set('token', null); local?.stop(); local = null; ws?.close(); ws = null;
+  wanted = false; voice.stop(); store.set('token', null); local?.stop(); local = null; ws?.close(); ws = null;
   mode = 'home'; st = null; pick = null; closeSheet(); render();
 }
 setInterval(() => { if (ws?.readyState === 1) ws.send('{"type":"ping"}'); }, 25000);
@@ -250,7 +275,7 @@ const actions = {
   ready: () => (mode === 'local' ? local.setReady(0) : send({ type: 'ready' })),
   again: () => (mode === 'local' ? local.start() : send({ type: 'start' })),
   leave: () => { if (mode === 'online') send({ type: 'leave' }); else quit(); },
-  scores: scoresSheet, rules: rulesSheet, settings: settingsSheet, menu: menuSheet, close: closeSheet,
+  mic: toggleMic, scores: scoresSheet, rules: rulesSheet, settings: settingsSheet, menu: menuSheet, close: closeSheet,
 };
 document.addEventListener('click', (e) => {
   const c = e.target.closest('[data-card]'), a = e.target.closest('[data-do]');
@@ -259,7 +284,7 @@ document.addEventListener('click', (e) => {
   const id = c.dataset.card, g = st.game, me = st.seat;
   if (g.phase === 'bid') { if (g.hasBid[me]) return; pick = pick === id ? null : id; return render(); }
   if (g.phase !== 'play' || g.turn !== me) return;
-  if (!T.legal(g, g.hand).includes(id)) return toast(g.trick.length ? `Wajib mengikuti ${T.SUIT_NAME[g.trick[0].card[0]]}.` : 'Truf belum boleh dipakai untuk membuka.');
+  if (!T.legal(g, g.hand).includes(id)) return toast(g.trick.length ? `Wajib mengikuti ${T.SUIT_NAME[T.suitOf(g.trick[0])]}.` : 'Truf belum boleh dipakai untuk membuka.');
   if (pick === id) return move({ type: 'play', card: id });
   pick = id; render();
 });

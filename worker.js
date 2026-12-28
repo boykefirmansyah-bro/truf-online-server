@@ -7,6 +7,7 @@ export class Lobi extends DurableObject {
   fetch() {
     const { 0: client, 1: server } = new WebSocketPair();
     // accept() biasa: kamar hidup di memori selama masih ada pemain yang tersambung.
+    server.binaryType = 'arraybuffer';
     server.accept();
     const c = this.hub.connect(server);
     server.addEventListener('message', (e) => c.message(e.data));

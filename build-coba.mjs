@@ -6,5 +6,5 @@ let h = p('index.html').toString()
   .replace(/<link rel="(manifest|icon)".*\n/g, '')
   .replace('<link rel="stylesheet" href="style.css">', () => `<style>\n${css}</style>`)
   .replace('<script src="config.js"></script>', '<script>window.TRUF_CONFIG = { practiceOnly: true };</script>');
-for (const f of ['engine.js', 'table.js', 'app.js']) h = h.replace(`<script src="${f}"></script>`, () => `<script>\n${p(f)}</script>`);
+for (const f of ['engine.js', 'table.js', 'voice.js', 'app.js']) h = h.replace(`<script src="${f}"></script>`, () => `<script>\n${p(f)}</script>`);
 writeFileSync(process.argv[2], h);

@@ -61,7 +61,7 @@
       const key = [g.round, g.phase, g.phase === 'bid' ? '' : g.turn, T.sum(g.won), g.trick.length].join();
       if (key !== this.key) { this.key = key; this.since = Date.now(); }
       let at;
-      if (g.phase === 'trick') at = this.since + 1500 * this.speed;
+      if (g.phase === 'trick') at = this.since + (g.trick.some((p) => p.closed) ? 2600 : 1500) * this.speed;
       else if (g.phase === 'reveal') at = this.since + 3500 * this.speed;
       else if (g.phase === 'score') at = this.since + this.turnMs;
       else at = Math.min(...this.actors().map((i) => this.due(i)));
@@ -79,7 +79,7 @@
       const left = this.deadline() - Date.now();
       return {
         seat, rules: this.rules,
-        seats: this.seats.map((s) => s && { name: s.name, bot: !!s.bot, online: s.online }),
+        seats: this.seats.map((s) => s && { name: s.name, bot: !!s.bot, online: s.online, mic: !!s.mic }),
         ready: [...this.ready],
         left: Number.isFinite(left) ? Math.max(0, left) : null, turnMs: Number.isFinite(this.turnMs) ? this.turnMs : null,
         game: this.game && T.view(this.game, seat),

@@ -67,6 +67,7 @@ export function createHub({ turnMs = 60000, graceMs = 12000, emptyMs = 10 * 6000
   function detach(ws, leave) {
     if (!ws.at) return;
     const { room, seat } = ws.at, t = room.table;
+    if (t.seats[seat]) t.seats[seat].mic = false;
     ws.at = null;
     if (room.dead) return;
     room.socks[seat] = null;
@@ -118,8 +119,24 @@ export function createHub({ turnMs = 60000, graceMs = 12000, emptyMs = 10 * 6000
     },
   };
   handlers.ping = () => {};
+  handlers.mic = (ws, m, room) => { room.table.seats[ws.at.seat].mic = !!m.on; broadcast(room); };
   const FREE = new Set(['create', 'join', 'resume', 'ping']);
   const hostOnly = (ws) => { if (ws.at.seat !== ws.at.room.host) throw new Error('Hanya pembuat kamar yang bisa melakukan ini.'); };
+
+  /* Potongan suara (biner) diteruskan ke pemain lain di kamar, tidak disimpan. */
+  const AUDIO_MAX = 600, AUDIO_PER_SECOND = 20;
+  function relayAudio(ws, buf) {
+    const at = ws.at;
+    if (!at || !at.room.table.seats[at.seat]?.mic || buf.byteLength > AUDIO_MAX) return;
+    const now = Date.now();
+    ws.audio = Math.min(40, (ws.audio ?? 40) + ((now - (ws.audioAt ?? now)) / 1000) * AUDIO_PER_SECOND); ws.audioAt = now;
+    if (ws.audio < 1) return;
+    ws.audio--;
+    const out = new Uint8Array(buf.byteLength + 1);
+    out[0] = at.seat;
+    out.set(new Uint8Array(buf.buffer ?? buf, buf.byteOffset ?? 0, buf.byteLength), 1);
+    at.room.socks.forEach((s, i) => { if (s && i !== at.seat && !s.gone) s.send(out); });
+  }
 
   /* sock: { send(teks), close(kode, alasan) }. Pemanggil meneruskan pesan dan penutupan. */
   function connect(sock) {
@@ -144,9 +161,10 @@ export function createHub({ turnMs = 60000, graceMs = 12000, emptyMs = 10 * 6000
       message(raw) {
         if (ws.gone) return;
         const now = ws.heard = Date.now();
+        if (typeof raw !== 'string') return relayAudio(ws, raw);
         budget = Math.min(30, budget + ((now - at) / 1000) * perSecond); at = now;
         if (--budget < 0) return ws.close(1008, 'terlalu cepat');
-        if (typeof raw !== 'string' || raw.length > 2048) return ws.close(1009, 'terlalu besar');
+        if (raw.length > 2048) return ws.close(1009, 'terlalu besar');
         try {
           const m = JSON.parse(raw);
           if (!m || !Object.hasOwn(handlers, m.type)) throw new Error('Perintah tidak dikenal.');

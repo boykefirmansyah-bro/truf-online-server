@@ -12,9 +12,11 @@
     exact: 'bid',         // dipilih pemilik gim: 'bid' = tepat dapat poin sebesar tebakan, 'zero' = 0
     loweredZero: true,    // DUGAAN: tebakan yang menjadi 0 karena diturunkan tetap dapat bonus
     trumpLead: 'broken',  // DUGAAN: 'broken' = truf boleh membuka trik setelah pernah keluar, 'free' = bebas
+    trumpFace: 'closed',  // truf untuk memotong ditaruh tertutup sampai trik lengkap; 'open' = terbuka.
+                          // DUGAAN: truf yang membuka trik, dan yang mengikutinya, tetap terbuka
   };
   const CHOICES = {
-    rounds: [1, 5, 10, 13], exact: ['bid', 'zero'], loweredZero: [true, false], trumpLead: ['broken', 'free'],
+    rounds: [1, 5, 10, 13], exact: ['bid', 'zero'], loweredZero: [true, false], trumpLead: ['broken', 'free'], trumpFace: ['closed', 'open'],
   };
   const cleanRules = (r) => {
     const out = { ...DEFAULT_RULES };
@@ -23,6 +25,7 @@
   };
 
   const suit = (c) => c[0];
+  const suitOf = (p) => p.suit || suit(p.card); // kartu di meja bisa tertutup, tetapi jenisnya pasti truf
   const rank = (c) => +c.slice(1);
   const rankName = (c) => RANK_NAME[rank(c)] || String(rank(c));
   const bidValue = (c) => { const r = rank(c); return r === 14 ? 1 : r > 10 ? 0 : r; };
@@ -110,7 +113,7 @@
   /* v boleh berupa state penuh atau tampilan satu pemain. */
   function legal(v, hand) {
     if (v.trick.length) {
-      const same = hand.filter((c) => suit(c) === suit(v.trick[0].card));
+      const same = hand.filter((c) => suit(c) === suitOf(v.trick[0]));
       return same.length ? same : hand.slice();
     }
     if (v.rules.trumpLead === 'broken' && !v.trumpOut) {
@@ -130,7 +133,8 @@
       fail(g.trick.length ? `Anda masih punya ${SUIT_NAME[suit(g.trick[0].card)]}, jadi wajib mengikuti.` : 'Truf belum boleh dipakai untuk membuka.');
     }
     hand.splice(hand.indexOf(card), 1);
-    g.trick.push({ seat, card });
+    const cut = g.trick.length > 0 && suit(card) === g.trump && suitOf(g.trick[0]) !== g.trump;
+    g.trick.push(cut && g.rules.trumpFace === 'closed' ? { seat, card, closed: true } : { seat, card });
     if (suit(card) === g.trump) g.trumpOut = true;
     if (g.trick.length === 4) { g.phase = 'trick'; g.turn = winning(g.trick, g.trump).seat; } else g.turn = next(seat);
   }
@@ -167,7 +171,8 @@
     const { hands, bidCards, ...pub } = g;
     const open = g.phase !== 'bid';
     return {
-      ...pub, seat, hand: hands[seat], counts: hands.map((h) => h.length),
+      ...pub, seat, hand: hands[seat],
+      trick: g.trick.map((p) => (p.closed && g.phase === 'play' && p.seat !== seat ? { seat: p.seat, card: null, suit: g.trump, closed: true } : p)), counts: hands.map((h) => h.length),
       hasBid: bidCards.map(Boolean),
       bidCards: bidCards.map((c, s) => (open || s === seat ? c : null)),
     };
@@ -186,7 +191,9 @@
     }
     return e;
   }
-  function botMove(v) {
+  function botMove(real) {
+    // Truf tertutup milik lawan ditaksir bernilai tengah.
+    const v = { ...real, trick: real.trick.map((p) => (p.card ? p : { ...p, card: p.suit + 8 })) };
     const { hand, seat } = v;
     if (v.phase === 'bid') {
       let best = null, cost = Infinity;
@@ -220,7 +227,7 @@
   }
 
   globalThis.Truf = {
-    randomInt, SUITS, SUIT_NAME, DEFAULT_RULES, CHOICES, cleanRules, suit, rank, rankName, bidValue, cardName,
+    randomInt, suitOf, SUITS, SUIT_NAME, DEFAULT_RULES, CHOICES, cleanRules, suit, rank, rankName, bidValue, cardName,
     newGame, deal, bid, adjust, play, settle, collect, score, act, view, legal, botMove, applyDelta, deltaRange, sum, next,
   };
 })();

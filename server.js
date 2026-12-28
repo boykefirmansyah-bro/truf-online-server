@@ -30,7 +30,7 @@ export function createServer(opt) {
     ws.on('pong', () => { ws.alive = true; });
     ws.on('error', () => {});
     ws.on('close', c.closed);
-    ws.on('message', (raw) => c.message(String(raw)));
+    ws.on('message', (raw, binary) => c.message(binary ? raw : String(raw)));
   });
   const beat = setInterval(() => {
     for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); }

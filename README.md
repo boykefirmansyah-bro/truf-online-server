@@ -13,6 +13,7 @@ Butuh Node.js 20 ke atas.
 - `public/engine.js`: aturan dan skor. Dugaan yang belum ditegaskan ditandai `DUGAAN`.
 - `public/table.js`: giliran, bot, batas waktu.
 - `public/app.js`, `style.css`: tampilan.
+- `public/voice.js`, `voice-worklet.js`: obrolan suara. Suara 16 kHz dikecilkan dengan ADPCM (sekitar 64 kbps, hanya saat berbicara) dan diteruskan server lewat WebSocket yang sama, jadi tidak perlu layanan suara lain.
 - `hub.js`: kamar online. Server yang memegang semua kartu; tiap pemain hanya dikirimi kartunya sendiri.
 
 - `server.js` dan `worker.js`: penghubung untuk Node dan untuk Cloudflare.

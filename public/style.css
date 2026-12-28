@@ -28,6 +28,10 @@ svg.s{width:1em;height:1em;fill:currentColor;vertical-align:-.13em;flex:none}
 .card i svg+svg{width:72%;margin:3px auto 0}
 .card.back{background:repeating-linear-gradient(45deg,#0000 0 5px,#ffffff30 5px 7px),repeating-linear-gradient(-45deg,#0000 0 5px,#ffffff30 5px 7px),var(--red);border:calc(var(--w)*.07) solid var(--card)}
 
+.card.tutup::after{content:'tertutup';position:absolute;inset:auto 0 0;padding:3px 0;border-radius:0 0 calc(var(--w)*.12) calc(var(--w)*.12);background:var(--red);color:#fff;font:800 13px/1.2 Nunito,sans-serif;text-align:center;letter-spacing:-.02em}
+.mic{color:var(--kunyit)}.mic.talk{color:var(--dark);background:var(--kunyit);border-radius:6px;box-shadow:0 0 0 3px var(--kunyit)}
+#micbtn.live{background:var(--kunyit);color:var(--dark)}.bar #micbtn{padding:6px 12px;font-size:20px}
+
 /* beranda */
 .home{max-width:1000px;margin:auto;min-height:100dvh;padding:20px max(20px,4vw);display:grid;gap:14px;align-content:center}
 .fan{height:clamp(165px,44vw,300px);position:relative}
@@ -64,7 +68,7 @@ svg.s{width:1em;height:1em;fill:currentColor;vertical-align:-.13em;flex:none}
 .p1{grid-area:r;justify-self:end}.p2{grid-area:t}.p3{grid-area:l;justify-self:start}
 .pile{grid-area:c;position:relative;width:min(52vw,34vh,300px);height:min(56vw,38vh,320px)}
 .pile .card{--w:min(19vw,12.5vh,104px);position:absolute;left:50%;top:50%;margin:calc(var(--w)*-.7) 0 0 calc(var(--w)/-2)}
-.pile{--y:54%;--x:104%}@media(max-width:599px){.pile{--x:76%}.plate{padding:6px 7px;font-size:14px}}.pile .q0{transform:translateY(var(--y)) rotate(2deg);z-index:1}.pile .q1{transform:translateX(var(--x)) rotate(4deg);z-index:2}.pile .q2{transform:translateY(calc(var(--y)*-1)) rotate(-3deg)}.pile .q3{transform:translateX(calc(var(--x)*-1)) rotate(-5deg)}
+.pile{--y:54%;--x:104%}@media(max-width:599px){.bar{gap:6px;padding-inline:8px}.bar button{padding-inline:10px}.pile{--x:76%}.plate{padding:6px 7px;font-size:14px}}.pile .q0{transform:translateY(var(--y)) rotate(2deg);z-index:1}.pile .q1{transform:translateX(var(--x)) rotate(4deg);z-index:2}.pile .q2{transform:translateY(calc(var(--y)*-1)) rotate(-3deg)}.pile .q3{transform:translateX(calc(var(--x)*-1)) rotate(-5deg)}
 .pile .win{box-shadow:0 0 0 4px var(--kunyit),0 6px 12px #0007}
 .pile .new.q0{--from:0,120%}.pile .new.q1{--from:200%,0}.pile .new.q2{--from:0,-120%}.pile .new.q3{--from:-200%,0}
 .pile .new{animation:in .22s ease-out}@keyframes in{from{transform:translate(var(--from));opacity:0}}
