@@ -116,7 +116,7 @@ function table() {
   return `<main class="game"><div class="bar"><div class="info"><span>Ronde ${g.round}/${g.rules.rounds}</span>${g.trump ? `<span>Truf ${chip(g.trump)}</span>` : ''}${g.mode ? `<span>Main ${g.mode}, total ${total}</span>` : ''}</div>
     ${micButton()}<button data-do="scores">Skor</button><button data-do="menu">Menu</button></div>
     <div class="mat">${[1, 2, 3].map((k) => plate((me + k) % 4)).join('')}<div class="pile">${pile()}</div></div>
-    <div class="me ${g.turn === me && g.phase !== 'trick' ? 'turn' : ''}">${panel}<div class="hand" style="--cw:${cw}px;width:${step * n}px;grid-template-columns:repeat(${n},${step}px);translate:${(step - cw) / 2}px">${cards}</div></div></main>`;
+    <div class="me ${g.turn === me && g.phase !== 'trick' ? 'turn' : ''}">${panel}<div class="hand" style="--cw:${cw}px;width:${step * n}px;grid-template-columns:repeat(${n},${step}px);transform:translateX(${(step - cw) / 2}px)">${cards}</div></div></main>`;
 }
 
 /* ---------- lembar dialog ---------- */
