@@ -14,7 +14,7 @@ async function ev(js) {
   const [p] = await (await fetch('http://localhost:9333/json', { signal: AbortSignal.timeout(8000) })).json();
   return new Promise((ok, no) => { const ws = new WebSocket(p.webSocketDebuggerUrl), n = ++id; setTimeout(() => { ws.close(); no(Error('ev timeout')); }, 15000);
     ws.onopen = () => ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: js, awaitPromise: true, returnByValue: true, userGesture: true } }));
-    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id === n) { ws.close(); ok(m.result.result?.value ?? m.result.exceptionDetails?.exception?.description); } }; });
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id === n) { ws.close(); ok(m.result?.result?.value ?? m.error?.message ?? m.result?.exceptionDetails?.exception?.description); } }; });
 }
 async function until(js, ms = 40000) { const t = Date.now(); let v; while (Date.now() - t < ms) { try { v = await ev(js); if (v) return v; } catch (e) { v = e.message; } await wait(700); } return 'GAGAL ' + v; }
 const step = async (n, f) => { try { log(n, await f()); } catch (e) { log(n, 'ERROR ' + e.message); } };
@@ -39,10 +39,10 @@ await step('suara masuk dari teman', async () => {
   const ws = new WebSocket('wss://truf-online-server.pages.dev/ws'); ws.binaryType = 'arraybuffer'; let n = 0, s;
   ws.onmessage = (e) => { if (typeof e.data === 'string') { const m = JSON.parse(e.data); if (m.type === 'state') s = m; } else n++; };
   await new Promise((r) => { ws.onopen = r; }); ws.send(JSON.stringify({ type: 'join', code, name: 'Sari' })); await wait(1500);
-  const lihat = s?.seats?.[0]; ws.send('{"type":"mic","on":true}');
+  const lihat = s?.seats?.[0]; const perekam = (() => { try { return execSync('pactl list short source-outputs').toString().trim(); } catch (e) { return e.message; } })(); ws.send('{"type":"mic","on":true}');
   const f = TrufVoice.encode(Int16Array.from({ length: 960 }, (_, i) => Math.sin(i / 6) * 9000), { p: 0, i: 0 }), iv = setInterval(() => ws.send(f), 60);
   const bicara = await until(`!!document.querySelector('.mic.talk')`, 15000); clearInterval(iv); await wait(3000); shot('3-kamar'); ws.send('{"type":"leave"}'); ws.close();
-  return { bicara, mikrofonAppTerlihat: lihat?.mic, potonganSuaraDariApp: n };
+  return { perekam, bicara, mikrofonAppTerlihat: lihat?.mic, potonganSuaraDariApp: n };
 });
 await step('bagikan', async () => { await click('[data-do=share]'); await wait(3000); shot('4-bagikan'); const r = sh('dumpsys activity activities | grep -m1 -i resumedactivity'); sh('input keyevent BACK'); await wait(1500); return r; });
 await step('tombol kembali di ruang tunggu', async () => { sh('input keyevent BACK'); return until(`!!document.querySelector('.home')`, 10000); });
