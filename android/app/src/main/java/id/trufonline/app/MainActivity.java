@@ -4,6 +4,7 @@ import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
+import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.graphics.Insets;
 import android.net.Uri;
@@ -75,6 +76,8 @@ public class MainActivity extends Activity {
     }
 
     private void createWeb() {
+        boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
+        WebView.setWebContentsDebuggingEnabled(debug);
         web = new WebView(this);
         web.setBackgroundColor(getColor(R.color.tikar));
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
