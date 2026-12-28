@@ -234,7 +234,7 @@ async function toggleMic() {
   if (voice.on) voice.mute();
   else {
     try { await voice.speak(); } catch (e) {
-      return toast(e.name === 'NotAllowedError' ? 'Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan peramban.' : e.name === 'NotFoundError' ? 'Mikrofon tidak ditemukan di perangkat ini.' : 'Mikrofon tidak bisa dinyalakan.');
+      return toast(e.name === 'NotAllowedError' ? window.TrufAndroid ? 'Izin mikrofon ditolak. Izinkan lewat Pengaturan HP, Aplikasi, Truf Online, Izin.' : 'Izin mikrofon ditolak. Izinkan mikrofon untuk situs ini di pengaturan peramban.' : e.name === 'NotFoundError' ? 'Mikrofon tidak ditemukan di perangkat ini.' : 'Mikrofon tidak bisa dinyalakan.');
     }
     if (mode !== 'online') return voice.stop();
   }
@@ -259,7 +259,8 @@ async function share() {
   const base = CFG.publicUrl || location.origin + location.pathname, url = `${base}?kamar=${st.code}`;
   const text = `Ayo main Truf! Kode kamar: ${st.code}`;
   try {
-    if (navigator.share) await navigator.share({ title: 'Truf Online', text, url });
+    if (window.TrufAndroid) window.TrufAndroid.share(`${text}\n${url}`);
+    else if (navigator.share) await navigator.share({ title: 'Truf Online', text, url });
     else { await navigator.clipboard.writeText(`${text}\n${url}`); toast('Undangan disalin. Tempel di WhatsApp.'); }
   } catch (e) { if (e.name !== 'AbortError') toast(`Kirim kode ini ke teman: ${st.code}`); }
 }
@@ -297,6 +298,13 @@ document.addEventListener('change', (e) => {
   if (!sheet.contains(e.target)) send({ type: 'rules', rules: myRules });
 });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target.id === 'code') actions.join(); });
+// Dipanggil aplikasi Android saat tombol kembali ditekan. false = keluar ke layar utama.
+window.trufBack = () => {
+  if (sheet.open) { if (!sheet.dataset.lock) closeSheet(); return true; }
+  if (mode === 'home' || !st) return false;
+  if (st.game) menuSheet(); else actions.leave();
+  return true;
+};
 sheet.addEventListener('cancel', (e) => { if (sheet.dataset.lock) e.preventDefault(); });
 sheet.addEventListener('close', () => { sheetKind = ''; });
 addEventListener('resize', render);

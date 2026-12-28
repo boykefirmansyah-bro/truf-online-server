@@ -1,0 +1,8 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "id.trufonline.app",
+    "sha256_cert_fingerprints": ["08:A7:79:A6:28:14:E3:87:2D:A6:69:F9:14:13:36:3C:F2:C3:50:85:A6:FE:0D:8F:FF:BC:90:59:42:89:31:10"]
+  }
+}]

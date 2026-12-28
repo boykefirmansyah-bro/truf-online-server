@@ -1,0 +1,32 @@
+plugins { id 'com.android.application' version '8.13.0' }
+
+// Kunci penanda tangan TIDAK disimpan di repositori. Isi lewat variabel lingkungan saat membuat rilis.
+def kunci = System.getenv('TRUF_KEYSTORE')
+
+android {
+    namespace 'id.trufonline.app'
+    compileSdk 36
+    buildToolsVersion '36.0.0'
+    defaultConfig {
+        applicationId 'id.trufonline.app'
+        minSdk 26
+        targetSdk 36
+        versionCode 1
+        versionName '1.0.0'
+    }
+    // Tampilan gim disertakan supaya latihan lawan bot tetap jalan tanpa internet.
+    sourceSets.main.assets.srcDirs = ['../../public']
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    signingConfigs {
+        if (kunci) rilis {
+            storeFile file(kunci)
+            storePassword System.getenv('TRUF_KEYSTORE_PASSWORD')
+            keyAlias 'truf'
+            keyPassword System.getenv('TRUF_KEYSTORE_PASSWORD')
+        }
+    }
+    buildTypes.release {
+        minifyEnabled false
+        if (kunci) signingConfig signingConfigs.rilis
+    }
+}

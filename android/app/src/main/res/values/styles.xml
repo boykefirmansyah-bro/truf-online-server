@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="tikar">#0B4F5C</color>
+    <style name="Truf" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/tikar</item>
+        <item name="android:colorBackground">@color/tikar</item>
+        <item name="android:statusBarColor">#073843</item>
+        <item name="android:navigationBarColor">@color/tikar</item>
+    </style>
+</resources>
