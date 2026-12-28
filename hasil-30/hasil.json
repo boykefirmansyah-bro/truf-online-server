@@ -1,0 +1,69 @@
+[
+ [
+  "pasang",
+  "Performing Streamed Install\nSuccess"
+ ],
+ [
+  "webview",
+  "Current WebView Update Service state\n  Current WebView package (name, version): (com.google.android.webview, 83.0.4103.106)"
+ ],
+ [
+  "beranda",
+  {
+   "h": "Truf Online",
+   "w": 393,
+   "t": 751,
+   "jembatan": true,
+   "daring": true
+  }
+ ],
+ [
+  "kamar",
+  "LQQVR"
+ ],
+ [
+  "mikrofon",
+  {
+   "nyala": true,
+   "pesan": "",
+   "izin": "android.permission.RECORD_AUDIO: granted=true, flags=[ USER_SET|USER_SENSITIVE_WHEN_GRANTED|USER_SENSITIVE_WHEN_DENIED]"
+  }
+ ],
+ [
+  "suara masuk dari teman",
+  {
+   "bicara": true,
+   "mikrofonAppTerlihat": true,
+   "potonganSuaraDariApp": 0
+  }
+ ],
+ [
+  "bagikan",
+  "mResumedActivity: ActivityRecord{b8ebfd2 u0 android/com.android.internal.app.ChooserActivity t9}"
+ ],
+ [
+  "tombol kembali di ruang tunggu",
+  true
+ ],
+ [
+  "tombol kembali saat bermain",
+  "Menu"
+ ],
+ [
+  "tautan undangan",
+  "ABCDE"
+ ],
+ [
+  "tanpa internet",
+  {
+   "h": "Truf Online",
+   "kartu": 13,
+   "huruf": true,
+   "pid": "6311"
+  }
+ ],
+ [
+  "galat",
+  "12-28 08:35:12.496   499   844 I ActivityManager: Killing 2351:id.trufonline.app/u0a167 (adj 0): stop id.trufonline.app due to from pid 6294"
+ ]
+]
