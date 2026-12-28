@@ -14,7 +14,7 @@ async function ev(js) {
   const [p] = await (await fetch('http://localhost:9333/json', { signal: AbortSignal.timeout(8000) })).json();
   return new Promise((ok, no) => { const ws = new WebSocket(p.webSocketDebuggerUrl), n = ++id; setTimeout(() => { ws.close(); no(Error('ev timeout')); }, 15000);
     ws.onopen = () => ws.send(JSON.stringify({ id: n, method: 'Runtime.evaluate', params: { expression: js, awaitPromise: true, returnByValue: true, userGesture: true } }));
-    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id === n) { ws.close(); ok(m.result?.result?.value ?? m.error?.message ?? m.result?.exceptionDetails?.exception?.description); } }; });
+    ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.id === n) { ws.close(); if (m.error) return no(Error(m.error.message)); ok(m.result?.result?.value ?? m.result?.exceptionDetails?.exception?.description); } }; });
 }
 async function until(js, ms = 40000) { const t = Date.now(); let v; while (Date.now() - t < ms) { try { v = await ev(js); if (v) return v; } catch (e) { v = e.message; } await wait(700); } return 'GAGAL ' + v; }
 const step = async (n, f) => { try { log(n, await f()); } catch (e) { log(n, 'ERROR ' + e.message); } };
