@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: truf-online-baru # sengaja berbeda agar layanan versi lama tidak tertimpa
+    runtime: node
+    plan: free
+    region: singapore
+    branch: versi-baru
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /sehat

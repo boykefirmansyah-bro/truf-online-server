@@ -1,0 +1,8 @@
+{
+  "name": "truf-online-server",
+  "main": "worker.js",
+  "compatibility_date": "2026-10-01",
+  "assets": { "directory": "./public" },
+  "durable_objects": { "bindings": [{ "name": "LOBI", "class_name": "Lobi" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Lobi"] }]
+}
