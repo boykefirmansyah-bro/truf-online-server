@@ -28,4 +28,4 @@ Butuh Node.js 20 ke atas.
 ## Aplikasi Android
 Folder `android/` membuka gim dari `truf-online-server.pages.dev`, jadi perubahan tampilan dan aturan langsung berlaku tanpa memasang ulang APK. Salinan `public/` ikut di dalam APK untuk latihan tanpa internet.
 
-Kunci penanda tangan tidak ada di repositori ini dan tidak boleh ditaruh di sini. Pembaruan APK harus memakai kunci yang sama dan `versionCode` yang lebih besar. Untuk membuat rilis, isi `TRUF_KEYSTORE` (lokasi berkas kunci) dan `TRUF_KEYSTORE_PASSWORD`, lalu jalankan `gradle assembleRelease` di folder `android`. Sidik jari kuncinya tercatat di `public/.well-known/assetlinks.json` supaya tautan undangan terbuka di aplikasi.
+Kunci penanda tangan tidak ada di repositori ini dan tidak boleh ditaruh di sini. Pembaruan APK harus memakai kunci yang sama dan `versionCode` yang lebih besar. Untuk membuat rilis, isi `TRUF_KEYSTORE` (lokasi berkas kunci) dan `TRUF_KEYSTORE_PASSWORD`, lalu jalankan `gradle assembleRelease` di folder `android`. Sidik jari kuncinya tercatat di `public/assetlinks.json` supaya tautan undangan terbuka di aplikasi.
